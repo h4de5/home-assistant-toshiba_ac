@@ -144,3 +144,6 @@ logos/Thumbs.db
 # project config (contains local HA URLs and tokens)
 opencode.json
 
+# Local machine setup (not public)
+/.workspace-setup/
+
