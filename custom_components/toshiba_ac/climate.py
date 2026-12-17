@@ -95,19 +95,24 @@ class ToshibaClimate(ToshibaAcStateEntity, ClimateEntity):
             hasattr(self._device, "ac_merit_a")
             and self._device.ac_merit_a == ToshibaAcMeritA.HEATING_8C
         ):
-            # upper limit for target temp
-            if set_temperature > 13:
-                set_temperature = 13
-            # lower limit for target temp
-            elif set_temperature < 5:
-                set_temperature = 5
-        else:
-            # upper limit for target temp
-            if set_temperature > 30:
-                set_temperature = 30
-            # lower limit for target temp
-            elif set_temperature < 17:
-                set_temperature = 17
+            if set_temperature >= 17:
+                # Leave 8C mode to allow normal heating range (#307).
+                await self._device.set_ac_merit_a(ToshibaAcMeritA.OFF)
+            else:
+                # 8C mode supports 5-16°C on reported models (#272).
+                if set_temperature > 16:
+                    set_temperature = 16
+                elif set_temperature < 5:
+                    set_temperature = 5
+                await self._device.set_ac_temperature(set_temperature)
+                return
+
+        # upper limit for target temp
+        if set_temperature > 30:
+            set_temperature = 30
+        # lower limit for target temp
+        elif set_temperature < 17:
+            set_temperature = 17
 
         await self._device.set_ac_temperature(set_temperature)
 
@@ -236,8 +241,14 @@ class ToshibaClimate(ToshibaAcStateEntity, ClimateEntity):
             hasattr(self._device, "ac_merit_a")
             and self._device.ac_merit_a == ToshibaAcMeritA.HEATING_8C
         ):
-            return 5
-        return 17
+            min_temp = 5
+        else:
+            min_temp = 17
+        # Keep current setpoint valid to avoid dead zones (#272/#307).
+        current = self._device.ac_temperature
+        if current is not None:
+            return min(min_temp, float(current))
+        return min_temp
 
     @property
     def max_temp(self) -> float:
@@ -246,8 +257,14 @@ class ToshibaClimate(ToshibaAcStateEntity, ClimateEntity):
             hasattr(self._device, "ac_merit_a")
             and self._device.ac_merit_a == ToshibaAcMeritA.HEATING_8C
         ):
-            return 13
-        return 30
+            max_temp = 16
+        else:
+            max_temp = 30
+        # Keep current setpoint valid to avoid dead zones (#272/#307).
+        current = self._device.ac_temperature
+        if current is not None:
+            return max(max_temp, float(current))
+        return max_temp
 
     @property
     def extra_state_attributes(self) -> Mapping[str, Any]:

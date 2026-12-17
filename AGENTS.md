@@ -98,14 +98,18 @@ requires exactly that version. There is no stable 2.15.0 to move to.
 
 ## Releasing
 
-Bump the version in **both** files, then merge to `main`:
+**Every PR that fixes an issue or ships a user-visible change must bump the version.** No fix without a version bump.
 
-1. `custom_components/toshiba_ac/manifest.json` → `"version": "YYYY.M.PATCH"`
-2. this file → `- **Version:** YYYY.M.PATCH`
+Bump the version in `custom_components/toshiba_ac/manifest.json` (`"version": "YYYY.M.PATCH"`), then merge to `main`. The top of this file references the manifest as the version source.
 
 Format is `YYYY.M.PATCH` based on the current month, patch increments within a
 month. `release.yml` picks up the version from the manifest and builds the
 archive, so nothing else needs tagging by hand.
+
+## Branches and PRs
+
+- Branch name: `feature/<issue-id>-<short-description>` where `<issue-id>` is the primary issue that triggered the fix. If there is no issue, omit the id (`feature/<short-description>`).
+- PR description: list every issue fixed by the PR at the end under a `Resolves` section, one per line (e.g. `Resolves #307`), so GitHub closes them on merge.
 
 ## Documentation
 
