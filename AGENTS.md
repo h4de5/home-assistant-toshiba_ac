@@ -106,6 +106,11 @@ Format is `YYYY.M.PATCH` based on the current month, patch increments within a
 month. `release.yml` picks up the version from the manifest and builds the
 archive, so nothing else needs tagging by hand.
 
+## Branches and PRs
+
+- Branch name: `feature/<issue-id>-<short-description>` where `<issue-id>` is the primary issue that triggered the fix. If there is no issue, omit the id (`feature/<short-description>`).
+- PR description: list every issue fixed by the PR at the end under a `Resolves` section, one per line (e.g. `Resolves #307`), so GitHub closes them on merge.
+
 ## Documentation
 
 `docs/` is publishable — no IPs, no credentials, no local setups, no issue
