@@ -1,0 +1,60 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "L'appareil est déjà configuré"
+    },
+    "error": {
+      "cannot_connect": "Échec de la connexion",
+      "invalid_auth": "Authentification invalide",
+      "unknown": "Erreur inattendue"
+    },
+    "step": {
+      "user": {
+        "data": {
+          "host": "Hôte",
+          "password": "Mot de passe",
+          "username": "Nom d'utilisateur"
+        }
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "cdu_silent": {
+        "name": "Mode silencieux de l'unité extérieure",
+        "state": {
+          "off": "Désactivé",
+          "cdu_silent_1": "Silencieux 1",
+          "cdu_silent_2": "Silencieux 2"
+        }
+      },
+      "fireplace": {
+        "name": "Mode cheminée",
+        "state": {
+          "off": "Désactivé",
+          "fireplace_1": "Cheminée 1",
+          "fireplace_2": "Cheminée 2"
+        }
+      }
+    },
+    "sensor": {
+      "outdoor_temperature": {
+        "name": "Température extérieure"
+      }
+    },
+    "switch": {
+      "8_degc_mode": {
+        "name": "Mode 8 °C"
+      },
+      "air_purifier": {
+        "name": "Purificateur d'air"
+      },
+      "eco_mode": {
+        "name": "Mode ECO"
+      },
+      "high_power_mode": {
+        "name": "Mode haute puissance"
+      }
+    }
+  }
+}
