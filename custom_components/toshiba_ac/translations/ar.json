@@ -1,0 +1,60 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "الجهاز مُعدّ بالفعل"
+    },
+    "error": {
+      "cannot_connect": "تعذّر الاتصال",
+      "invalid_auth": "المصادقة غير صالحة",
+      "unknown": "خطأ غير متوقع"
+    },
+    "step": {
+      "user": {
+        "data": {
+          "host": "المضيف",
+          "password": "كلمة المرور",
+          "username": "اسم المستخدم"
+        }
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "cdu_silent": {
+        "name": "الوضع الصامت للوحدة الخارجية",
+        "state": {
+          "off": "إيقاف",
+          "cdu_silent_1": "صامت 1",
+          "cdu_silent_2": "صامت 2"
+        }
+      },
+      "fireplace": {
+        "name": "وضع المدفأة",
+        "state": {
+          "off": "إيقاف",
+          "fireplace_1": "مدفأة 1",
+          "fireplace_2": "مدفأة 2"
+        }
+      }
+    },
+    "sensor": {
+      "outdoor_temperature": {
+        "name": "درجة الحرارة الخارجية"
+      }
+    },
+    "switch": {
+      "8_degc_mode": {
+        "name": "وضع 8 °م"
+      },
+      "air_purifier": {
+        "name": "منقّي الهواء"
+      },
+      "eco_mode": {
+        "name": "وضع ECO"
+      },
+      "high_power_mode": {
+        "name": "وضع الطاقة العالية"
+      }
+    }
+  }
+}
