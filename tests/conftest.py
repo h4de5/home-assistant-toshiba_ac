@@ -5,7 +5,9 @@ not installed in the test venv. All test modules therefore need the same stubs,
 and they have to exist before the first import of the integration. pytest loads
 this file first, so the stubs are installed here exactly once.
 """
+from dataclasses import dataclass
 import sys
+from types import ModuleType
 from unittest.mock import MagicMock
 
 
@@ -23,6 +25,25 @@ class ConfigEntryError(Exception):
 
 class HomeAssistantError(Exception):
     """Stub for homeassistant.exceptions.HomeAssistantError."""
+
+
+# Platform modules subclass these, so they must be real classes: a MagicMock
+# base causes a metaclass conflict, and the descriptions are dataclasses.
+@dataclass(kw_only=True)
+class SwitchEntityDescription:
+    """Stub for homeassistant.components.switch.SwitchEntityDescription."""
+
+    key: str
+    translation_key: str | None = None
+    icon: str | None = None
+
+
+class Entity:
+    """Stub for homeassistant.helpers.entity.Entity."""
+
+
+class SwitchEntity(Entity):
+    """Stub for homeassistant.components.switch.SwitchEntity."""
 
 
 def _install() -> None:
@@ -52,6 +73,20 @@ def _install() -> None:
     sys.modules["homeassistant.components.persistent_notification"] = notification_mock
     sys.modules["homeassistant.components.climate"] = MagicMock()
     sys.modules["homeassistant.const"] = MagicMock()
+
+    switch_module = ModuleType("homeassistant.components.switch")
+    switch_module.SwitchDeviceClass = MagicMock()
+    switch_module.SwitchEntity = SwitchEntity
+    switch_module.SwitchEntityDescription = SwitchEntityDescription
+    sys.modules["homeassistant.components.switch"] = switch_module
+
+    entity_module = ModuleType("homeassistant.helpers.entity")
+    entity_module.Entity = Entity
+    device_registry_module = ModuleType("homeassistant.helpers.device_registry")
+    device_registry_module.DeviceInfo = dict
+    sys.modules["homeassistant.helpers"] = MagicMock()
+    sys.modules["homeassistant.helpers.entity"] = entity_module
+    sys.modules["homeassistant.helpers.device_registry"] = device_registry_module
 
 
 _install()

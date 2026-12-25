@@ -73,6 +73,10 @@ class ToshibaAcEnumSwitchDescription(
 
     async def async_turn_off(self, device: ToshibaAcDevice):
         """Turn the switch off."""
+        # Several switches share one AC attribute (e.g. ac_merit_a). Sending
+        # the off value while another switch's value is active would clear it.
+        if not self.is_on(device):
+            return
         await self.async_set_attr(device, self.ac_off_value)
 
     async def async_turn_on(self, device: ToshibaAcDevice):
