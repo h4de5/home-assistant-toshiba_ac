@@ -89,9 +89,9 @@ whether an entity carries a value:
   populated right after setup, because that part comes from the registration
   response.
 * **Model capabilities.** Whether fireplace mode, 8 °C heating, eco, high
-  power and similar features exist at all depends on the unit. A unit without
-  the hardware never reports them, and the corresponding entities are not
-  created. See `feature_list.py` for the per-model definitions.
+  power, floor mode and similar features exist at all depends on the unit. A
+  unit without the hardware never reports them, and the corresponding entities
+  are not created. See `feature_list.py` for the per-model definitions.
 
 This means an entity being unavailable shortly after setup is expected and not a
 sign of a broken connection.

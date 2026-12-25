@@ -54,6 +54,9 @@
       },
       "high_power_mode": {
         "name": "High Power Mode"
+      },
+      "floor_mode": {
+        "name": "Floor mode"
       }
     }
   }
