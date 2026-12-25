@@ -47,6 +47,10 @@ async def _patched_ensure_session(self: toshiba_http_api.ToshibaAcHttpApi) -> No
 
 toshiba_http_api.ToshibaAcHttpApi._ensure_session = _patched_ensure_session
 
+# Monkey-patch: Toshiba's WAF appears to answer some requests with 403 because of
+# the browser-like User-Agent in the upstream library (v0.3.13). Send an empty one.
+toshiba_http_api.ToshibaAcHttpApi.USER_AGENT = ""
+
 # Monkey-patch: translate the raw Azure connection errors into something the
 # user can act on. IoT Hub allows only one active connection per device, so a
 # second instance - another Home Assistant or the Toshiba app - makes the
