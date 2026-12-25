@@ -134,7 +134,7 @@ written over AMQP, only reads use HTTPS.**
 | Fan speed | `climate` (via `set_fan_mode`) | AMQP push | AMQP `set_ac_fan_mode` |
 | Swing | `climate` (via `set_swing_mode`) | AMQP push | AMQP `set_ac_swing_mode` |
 | CDU silent, fireplace | `select` | AMQP push | AMQP via entity description (`ac_merit_a` / `ac_merit_b`) |
-| 8 degree heating, air purifier, eco mode, high power | `switch` | AMQP push | AMQP via entity description (`ac_merit_a` / `ac_merit_b` / `ac_air_pure_ion`) |
+| 8 degree heating, air purifier, eco mode, high power, floor mode | `switch` | AMQP push | AMQP via entity description (`ac_merit_a` / `ac_merit_b` / `ac_air_pure_ion`) |
 | Outdoor temperature | `sensor` | AMQP push | — |
 | Power consumption | `sensor` | REST every 10 min | — |
 
