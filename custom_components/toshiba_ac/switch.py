@@ -122,6 +122,14 @@ _SWITCH_DESCRIPTIONS: Sequence[ToshibaAcSwitchDescription] = [
         ac_on_value=ToshibaAcMeritA.HIGH_POWER,
         ac_off_value=ToshibaAcMeritA.OFF,
     ),
+    ToshibaAcEnumSwitchDescription(
+        key="floor_mode",
+        translation_key="floor_mode",
+        icon="mdi:heat-wave",
+        ac_attr_name="ac_merit_a",
+        ac_on_value=ToshibaAcMeritA.FLOOR,
+        ac_off_value=ToshibaAcMeritA.OFF,
+    ),
 ]
 
 

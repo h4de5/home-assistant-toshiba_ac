@@ -31,6 +31,9 @@
       },
       "high_power_mode": {
         "name": "Hochleistungs Modus"
+      },
+      "floor_mode": {
+        "name": "Fußboden Modus"
       }
     },
     "sensor": {
