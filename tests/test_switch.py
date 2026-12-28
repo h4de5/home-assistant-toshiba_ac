@@ -7,13 +7,21 @@ from toshiba_ac.device import ToshibaAcMeritA
 from custom_components.toshiba_ac.switch import _SWITCH_DESCRIPTIONS
 
 MERIT_A_SWITCHES = [d for d in _SWITCH_DESCRIPTIONS if d.ac_attr_name == "ac_merit_a"]
+NOT_ANOTHER_FEATURE = (ToshibaAcMeritA.OFF, ToshibaAcMeritA.NONE)
 
-# Every switch paired with every merit A value other than its own.
+# Every switch paired with its own value, OFF, and the unknown value NONE.
+SEND_OFF_CASES = [
+    pytest.param(switch, value, id=f"{switch.key}-{value.name}")
+    for switch in MERIT_A_SWITCHES
+    for value in (switch.ac_on_value, *NOT_ANOTHER_FEATURE)
+]
+
+# Every switch paired with every merit A value that belongs to another feature.
 OTHER_VALUE_CASES = [
     pytest.param(switch, value, id=f"{switch.key}-{value.name}")
     for switch in MERIT_A_SWITCHES
     for value in ToshibaAcMeritA
-    if value != switch.ac_on_value
+    if value != switch.ac_on_value and value not in NOT_ANOTHER_FEATURE
 ]
 
 
@@ -27,10 +35,14 @@ def create_mock_device(merit_a: ToshibaAcMeritA) -> MagicMock:
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("switch", MERIT_A_SWITCHES, ids=lambda d: d.key)
-async def test_turn_off_sends_off_when_switch_is_on(switch):
-    """Turning off an active merit A switch sends OFF."""
-    device = create_mock_device(switch.ac_on_value)
+@pytest.mark.parametrize(("switch", "merit_a"), SEND_OFF_CASES)
+async def test_turn_off_sends_off(switch, merit_a):
+    """Turning off sends OFF unless another feature's value is known to be active.
+
+    The integration may not have seen a change made with the remote yet, so OFF
+    is sent even when it already believes the switch is off.
+    """
+    device = create_mock_device(merit_a)
 
     await switch.async_turn_off(device)
 
