@@ -73,7 +73,20 @@ class ToshibaAcEnumSwitchDescription(
 
     async def async_turn_off(self, device: ToshibaAcDevice):
         """Turn the switch off."""
+        # Several features share one AC attribute (e.g. ac_merit_a). Sending
+        # the off value while another feature's value is active would clear it.
+        # In every other case send it, so a state the integration has not
+        # seen yet (e.g. set by the remote) is still turned off.
+        if self._other_value_active(device):
+            return
         await self.async_set_attr(device, self.ac_off_value)
+
+    def _other_value_active(self, device: ToshibaAcDevice) -> bool:
+        """Return True if the attribute holds a known value of another feature."""
+        value = self.get_device_attr(device)
+        if value is None or value.value is None:
+            return False
+        return value not in (self.ac_on_value, self.ac_off_value)
 
     async def async_turn_on(self, device: ToshibaAcDevice):
         """Turn the switch on."""
