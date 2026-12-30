@@ -5,7 +5,9 @@ not installed in the test venv. All test modules therefore need the same stubs,
 and they have to exist before the first import of the integration. pytest loads
 this file first, so the stubs are installed here exactly once.
 """
+import enum
 import sys
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 
@@ -50,8 +52,47 @@ def _install() -> None:
     sys.modules["homeassistant.exceptions"] = ha_mock
     sys.modules["homeassistant.components"] = components_mock
     sys.modules["homeassistant.components.persistent_notification"] = notification_mock
-    sys.modules["homeassistant.components.climate"] = MagicMock()
     sys.modules["homeassistant.const"] = MagicMock()
+
+    # climate platform tests need real base classes and enums: the entity
+    # inherits from ClimateEntity, and the feature flags are OR-ed together.
+    class ClimateEntity:  # noqa: D101
+        pass
+
+    class HVACMode(enum.StrEnum):  # noqa: D101
+        AUTO = "auto"
+        COOL = "cool"
+        HEAT = "heat"
+        DRY = "dry"
+        FAN_ONLY = "fan_only"
+        OFF = "off"
+
+    class ClimateEntityFeature(enum.IntFlag):  # noqa: D101
+        FAN_MODE = enum.auto()
+        TARGET_TEMPERATURE = enum.auto()
+        SWING_MODE = enum.auto()
+        PRESET_MODE = enum.auto()
+        TURN_ON = enum.auto()
+        TURN_OFF = enum.auto()
+
+    climate_mock = MagicMock()
+    climate_mock.ClimateEntity = ClimateEntity
+    climate_const = SimpleNamespace(
+        FAN_OFF="off", ClimateEntityFeature=ClimateEntityFeature, HVACMode=HVACMode
+    )
+    sys.modules["homeassistant.components.climate"] = climate_mock
+    sys.modules["homeassistant.components.climate.const"] = climate_const
+
+    # entity.py inherits from helpers.entity.Entity and builds a DeviceInfo.
+    class Entity:  # noqa: D101
+        pass
+
+    helpers_mock = MagicMock()
+    entity_module = SimpleNamespace(Entity=Entity)
+    registry_module = SimpleNamespace(DeviceInfo=MagicMock)
+    sys.modules["homeassistant.helpers"] = helpers_mock
+    sys.modules["homeassistant.helpers.entity"] = entity_module
+    sys.modules["homeassistant.helpers.device_registry"] = registry_module
 
 
 _install()
