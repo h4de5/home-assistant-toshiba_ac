@@ -172,7 +172,9 @@ class ToshibaClimate(ToshibaAcStateEntity, ClimateEntity):
         if not self.is_on:
             return HVACMode.OFF
 
-        return TOSHIBA_TO_HVAC_MODE[self._device.ac_mode]
+        # Unknown codes parse as ToshibaAcMode.NONE since toshiba-ac 0.3.14;
+        # it is not in the mapping, so report no mode instead of raising.
+        return TOSHIBA_TO_HVAC_MODE.get(self._device.ac_mode)
 
     @property
     def hvac_modes(self) -> list[HVACMode] | list[str]:
