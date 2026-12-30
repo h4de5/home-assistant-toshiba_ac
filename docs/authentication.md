@@ -116,11 +116,12 @@ sequenceDiagram
 | `/api/AC/GetCurrentACState` | GET | yes | Full device state, plus CDU/FCU model names | Once per setup, then every 30 min |
 | `/api/AC/GetGroupACEnergyConsumption` | POST | yes | Energy totals per device | Every 10 min, only if supported |
 
-All HTTPS requests carry a browser `User-Agent`. This integration additionally
-patches the request session to send a `Device-ID` header, which Toshiba's web
-application firewall requires in order to distinguish installations. Without it
-the gateway answers `429 Too Many Requests` and the integration cannot set up at
-all.
+All HTTPS requests send an empty `User-Agent` (upstream since `toshiba-ac`
+0.3.14); a browser-like value triggered `403` responses from Toshiba's gateway.
+This integration additionally patches the request session to send a `Device-ID`
+header, which Toshiba's web application firewall requires in order to
+distinguish installations. Without it the gateway answers `429 Too Many
+Requests` and the integration cannot set up at all.
 
 ## Transport per feature
 
