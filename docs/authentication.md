@@ -118,10 +118,20 @@ sequenceDiagram
 
 All HTTPS requests send an empty `User-Agent` (upstream since `toshiba-ac`
 0.3.14); a browser-like value triggered `403` responses from Toshiba's gateway.
-This integration additionally patches the request session to send a `Device-ID`
-header, which Toshiba's web application firewall requires in order to
-distinguish installations. Without it the gateway answers `429 Too Many
-Requests` and the integration cannot set up at all.
+They also send a `Device-ID` header (upstream since `toshiba-ac` 0.3.15) with
+the device ID that is stored in the config entry and used for
+`RegisterMobileDevice`. Without this header the gateway answers most logins with
+`429 Too Many Requests`.
+
+After a `429` the library waits as long as the response asks, usually 60
+seconds, before it tries again. Setup gives up after 30 seconds, so a refused
+login shows up as a timeout. Home Assistant then retries the setup. The form for
+adding an account shows "Cannot connect" instead, and the user has to submit it
+again.
+
+The device list request in phase 3 has no such limit. After a `429` there, the
+entities appear only after the wait, and Home Assistant may log that the
+platform setup takes longer than 60 seconds.
 
 ## Transport per feature
 

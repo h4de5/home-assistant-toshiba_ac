@@ -1,4 +1,5 @@
 """Tests for SAS token recovery (integration must heal from a lost token)."""
+import asyncio
 import time
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -101,6 +102,11 @@ class TestSasTokenRecovery:
         self.valid_token = make_sas_token(int(time.time()) + 3600)
         self.entry = create_mock_entry(self.valid_token)
 
+    def saved_sas_tokens(self):
+        """Return the SAS tokens written to the config entry, in order."""
+        calls = self.hass.config_entries.async_update_entry.call_args_list
+        return [call.kwargs["data"]["sas_token"] for call in calls]
+
     @pytest.mark.asyncio
     async def test_rejected_token_triggers_registration(self):
         """A rejected token is replaced and setup succeeds."""
@@ -116,10 +122,26 @@ class TestSasTokenRecovery:
 
         assert manager.connect.call_count == 2
         assert manager.sas_token is None
-        self.hass.config_entries.async_update_entry.assert_called_once()
-        assert self.hass.config_entries.async_update_entry.call_args.kwargs["data"][
-            "sas_token"
-        ] == "new_token"
+        assert self.saved_sas_tokens() == [None, "new_token"]
+
+    @pytest.mark.asyncio
+    async def test_rejected_token_is_forgotten_when_the_next_login_fails(self):
+        """The next setup attempt must not start with the rejected token."""
+        manager = create_mock_device_manager(
+            connect_side_effect=[
+                CredentialError("Credentials invalid"),
+                asyncio.TimeoutError(),
+            ]
+        )
+
+        with patch(
+            "custom_components.toshiba_ac.ToshibaAcDeviceManager",
+            return_value=manager,
+        ):
+            with pytest.raises(ConfigEntryNotReady, match="timed out"):
+                await async_setup_entry(self.hass, self.entry)
+
+        assert self.saved_sas_tokens() == [None]
 
     @pytest.mark.asyncio
     async def test_unauthorized_triggers_registration(self):
