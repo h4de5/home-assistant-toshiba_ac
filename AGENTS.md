@@ -65,10 +65,10 @@ actual device communication; this repository only maps cloud calls onto HA
 entities. Issues about protocol or device behaviour belong upstream at
 [KaSroka/Toshiba-AC-control](https://github.com/KaSroka/Toshiba-AC-control).
 
-Known discrepancy: `manifest.json` pins `toshiba-ac==0.3.13`, while
-`requirements.txt` still says `0.3.11`. `manifest.json` is authoritative.
+`manifest.json` and `requirements.txt` both pin `toshiba-ac`. Change them
+together; `manifest.json` is authoritative.
 
-`azure-iot-device` is pinned to a release candidate because `toshiba-ac==0.3.13`
+`azure-iot-device` is pinned to a release candidate because `toshiba-ac==0.3.15`
 requires exactly that version. There is no stable 2.15.0 to move to.
 
 ## Working on the code
